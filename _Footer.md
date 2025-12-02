@@ -1,1 +1,1 @@
-[ADFA web site](https://www.appdevforall)
+[ADFA web site](https://www.appdevforall.org)
