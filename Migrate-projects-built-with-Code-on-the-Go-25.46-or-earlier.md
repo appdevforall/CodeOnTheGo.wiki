@@ -1,6 +1,6 @@
 Releases after 25.46 contain changes that may cause projects created with earlier versions of Code on the Go to fail. Please follow these steps before installing this release to reduce the possibility of problems:
 
-1. Check the version of Code on the Go installed on your device.:
+1. Check the version of Code on the Go installed on your device:
 * At the OS, long-press the Code on the Go app and select App info or the equivalent on your device. 
 * In the app, go to Preferences > About Code on the Go.
 2. If the first four digits of the version number are 1118 or higher, no further action is required. If the first four digits of the version number are less than 1118, continue to the next step. 
