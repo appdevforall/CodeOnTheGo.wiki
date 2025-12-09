@@ -1,3 +1,3 @@
-Every time you install a new version or reinstall the current release of Code on the Go, a new cryptographic key is generated. Because apps that you built with a previous installation will use an older key, you can't update the apps with the fresh install of Code on the Go. 
+Each time you install a new version or reinstall the current version of Code on the Go, a new cryptographic key is generated. Apps built with a previous installation use the old key, which means they cannot be updated using the new installation.
 
-To solve this issue, uninstall the app you built from your device, launch Code on the Go, and build and install the again. The app will be created with the new key that matches your installation. ### 
+To fix this, uninstall the app you previously built from your device, open Code on the Go, and rebuild and reinstall the app. This will create the app with the new key that matches your current installation.
