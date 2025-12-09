@@ -7,4 +7,4 @@ To save a log locally or send it to someone else, follow these steps:
 4. To save the log as a file, choose a file manager or storage service and follow the steps to save the log. 
 5. To send the log by email or a messaging app, select the app and follow the steps to send the message.
 
-**[Watch a short video showing how to share a log](https://youtube.com/shorts/26a2VkaJXS8)**
+**[Watch a short video showing how to share a log](https://youtube.com/shorts/2jxl3O_SyWo)**
