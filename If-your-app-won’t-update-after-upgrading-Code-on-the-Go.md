@@ -1,0 +1,1 @@
+After you install a new version of Code on the Go, you may not be able to rebuild apps that were built and installed using an older version. If this happens, uninstall the old app from your device, and then build and install it again with the new version of Code on the Go.
