@@ -3,5 +3,5 @@ The following pages are available:
 * [How to save or share a log](https://github.com/appdevforall/CodeOnTheGo/wiki/Save-or-share-a-log)
 * [How to turn on word wrap in the code editor](https://github.com/appdevforall/CodeOnTheGo/wiki/Enable-or-disable-word-wrap-in-the-code-editor)
 * [Migrate projects build with Code on the Go 25.46 or earlier](https://github.com/appdevforall/CodeOnTheGo/wiki/Migrate-projects-built-with-Code-on-the-Go-25.46-or-earlier)
-*[Use code actions for common tasks](https://github.com/appdevforall/CodeOnTheGo/wiki/Use-code-actions-for-common-tasks)
+* [Use code actions for common tasks](https://github.com/appdevforall/CodeOnTheGo/wiki/Use-code-actions-for-common-tasks)
 
