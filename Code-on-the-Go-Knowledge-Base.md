@@ -5,4 +5,5 @@ The following pages are available:
 * [Migrate projects build with Code on the Go 25.46 or earlier](https://github.com/appdevforall/CodeOnTheGo/wiki/Migrate-projects-built-with-Code-on-the-Go-25.46-or-earlier)
 * [Use code actions for common tasks](https://github.com/appdevforall/CodeOnTheGo/wiki/Use-code-actions-for-common-tasks)
 * [Use Code on the Go in online mode](https://github.com/appdevforall/CodeOnTheGo/wiki/Use-Code-on-the-Go-in-online-mode-(how-to-disable-offline-mode))
+* [Create a keystore for release builds](https://github.com/appdevforall/CodeOnTheGo/wiki/Create-a-keystore-for-release-builds)
 
