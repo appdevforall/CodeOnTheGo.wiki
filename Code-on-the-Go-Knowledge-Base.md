@@ -6,4 +6,5 @@ The following pages are available:
 * [Use code actions for common tasks](https://github.com/appdevforall/CodeOnTheGo/wiki/Use-code-actions-for-common-tasks)
 * [Use Code on the Go in online mode](https://github.com/appdevforall/CodeOnTheGo/wiki/Use-Code-on-the-Go-in-online-mode-(how-to-disable-offline-mode))
 * [Create a keystore for release builds](https://github.com/appdevforall/CodeOnTheGo/wiki/Create-a-keystore-for-release-builds)
+* [Known issue: Viewing project-wide search results](https://github.com/appdevforall/CodeOnTheGo/wiki/Known-issue:-Viewing-project%E2%80%90wide-search-results)
 
