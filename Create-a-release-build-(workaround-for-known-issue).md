@@ -1,4 +1,4 @@
-We are aware that under some conditions, Code on the Go does not create a release build even after you select **Release **in the Build Variants panel. 
+We are aware that under some conditions, Code on the Go does not create a release build even after you select "Release" in the Build Variants panel. 
 
 To create a release build, use the Run tasks option to run the `:app:assembleRelease` Gradle task.
 
