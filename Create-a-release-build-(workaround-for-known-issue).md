@@ -2,7 +2,9 @@ We are aware that under some conditions, Code on the Go does not create a releas
 
 To create a release build, use the **Run tasks** option to run the `:app:assembleRelease` Gradle task. The following image shows the **Run tasks** button in the options slider. 
 
-![The Run tasks button](https://drive.google.com/file/d/1_xbs2zZbLpRylgQ2YMl-F184_gTDrCPQ/view)
+
+<img width="112" height="35" alt="The Run tasks button" src="https://github.com/user-attachments/assets/d749183b-4900-4c71-a8bd-3ecf9c6553c9" />
+
 
 To run the `:app:assembleRelease` task and create a release build, follow these steps in your project:
 
