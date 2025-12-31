@@ -13,3 +13,5 @@ To run the `:app:assembleRelease` task and create a release build, follow these 
 3. Select the`:app:assembleRelease` task.
 4. Tap the green arrow in the upper-right corner. A confirmation page will be displayed.
 5. Tap the green arrow to confirm. The task will be executed, and a release build of your app will be created.
+
+[Watch a short video showing the steps](https://youtube.com/shorts/kYG5BLIkwU4)
