@@ -1,0 +1,1 @@
+The first time you view the IDE Logs panel, the buttons to select and share the content may not be visible. To display the buttons, tap the Build Output panel or the App Logs panel, and then display the IDE Logs panel again. The buttons will be correctly displayed. 
