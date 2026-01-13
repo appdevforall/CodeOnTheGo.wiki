@@ -8,4 +8,5 @@ The following pages are available:
 * [Use Code on the Go in online mode](https://github.com/appdevforall/CodeOnTheGo/wiki/Use-Code-on-the-Go-in-online-mode-(how-to-disable-offline-mode))
 * [Create a keystore for release builds](https://github.com/appdevforall/CodeOnTheGo/wiki/Create-a-keystore-for-release-builds)
 * [Known issue: Viewing project-wide search results](https://github.com/appdevforall/CodeOnTheGo/wiki/Known-issue:-Viewing-project%E2%80%90wide-search-results)
+* [Known issue: Known issue: IDE Logs panel may not show selection and sharing buttons](https://github.com/appdevforall/CodeOnTheGo/wiki/Known-issue:-IDE-Logs-panel-may-not-show-selection-and-sharing-buttons)
 
