@@ -1,5 +1,5 @@
 The following pages are available:
-* [Create a release build (workaround for known issue)](https://github.com/appdevforall/CodeOnTheGo/wiki/Create-a-release-build-(workaround-for-known-issue))
+* [How to create a release build](https://github.com/appdevforall/CodeOnTheGo/wiki/How-to-create-a-release-build)
 * [If your app won't build after updating Code on the Go](https://github.com/appdevforall/CodeOnTheGo/wiki/If-your-app-won%E2%80%99t-build-after-updating-Code-on-the-Go)
 * [How to save or share a log](https://github.com/appdevforall/CodeOnTheGo/wiki/Save-or-share-a-log)
 * [How to turn on word wrap in the code editor](https://github.com/appdevforall/CodeOnTheGo/wiki/Enable-or-disable-word-wrap-in-the-code-editor)
