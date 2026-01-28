@@ -5,7 +5,7 @@ The following pages are available:
 * [How to turn on word wrap in the code editor](https://github.com/appdevforall/CodeOnTheGo/wiki/Enable-or-disable-word-wrap-in-the-code-editor)
 * [Migrate projects build with Code on the Go 25.46 or earlier](https://github.com/appdevforall/CodeOnTheGo/wiki/Migrate-projects-built-with-Code-on-the-Go-25.46-or-earlier)
 * [Use code actions for common tasks](https://github.com/appdevforall/CodeOnTheGo/wiki/Use-code-actions-for-common-tasks)
-* [Use Code on the Go in online mode](https://github.com/appdevforall/CodeOnTheGo/wiki/Use-Code-on-the-Go-in-online-mode-(how-to-disable-offline-mode))
+* [Switch between online and offline mode](https://github.com/appdevforall/CodeOnTheGo/wiki/Switch-between-online-and-offline-mode)
 * [Create a keystore for release builds](https://github.com/appdevforall/CodeOnTheGo/wiki/Create-a-keystore-for-release-builds)
 * [Known issue: Viewing project-wide search results](https://github.com/appdevforall/CodeOnTheGo/wiki/Known-issue:-Viewing-project%E2%80%90wide-search-results)
 * [Known issue: Known issue: IDE Logs panel may not show selection and sharing buttons](https://github.com/appdevforall/CodeOnTheGo/wiki/Known-issue:-IDE-Logs-panel-may-not-show-selection-and-sharing-buttons)
