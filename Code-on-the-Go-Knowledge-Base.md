@@ -9,5 +9,3 @@ The following pages are available:
 * [Create a keystore for release builds](https://github.com/appdevforall/CodeOnTheGo/wiki/Create-a-keystore-for-release-builds)
 * [Known issue: Viewing project-wide search results](https://github.com/appdevforall/CodeOnTheGo/wiki/Known-issue:-Viewing-project%E2%80%90wide-search-results)
 * [Known issue: Known issue: IDE Logs panel may not show selection and sharing buttons](https://github.com/appdevforall/CodeOnTheGo/wiki/Known-issue:-IDE-Logs-panel-may-not-show-selection-and-sharing-buttons)
-* [Known issue: Setting the correct file extension for new Kotlin files](https://github.com/appdevforall/CodeOnTheGo/wiki/Known-issue:-Setting-the-correct-file-extension-for-new-Kotlin-files)
-
