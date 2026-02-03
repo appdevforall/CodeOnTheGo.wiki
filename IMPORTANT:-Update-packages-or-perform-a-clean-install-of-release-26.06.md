@@ -10,7 +10,7 @@ To ensure that packages are up to date for releases 26.05 and earlier, or if you
 
 1. Open **Terminal**.
 2. Run `apt update`.
-3. Run `pt upgrade -y`.
+3. Run `apt upgrade -y`.
 4. When prompted whether to keep current versions, press **Enter** or type `n`. (If you type `y` instead, your existing settings may be lost.)
-5. Run `apt –with-new-pkgs upgrade -y openjdk-21`.
+5. Run `apt --with-new-pkgs upgrade -y openjdk-21`.
 6. Restart Code on the Go.
