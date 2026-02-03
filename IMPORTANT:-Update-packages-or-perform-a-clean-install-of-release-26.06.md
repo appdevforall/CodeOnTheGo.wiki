@@ -6,8 +6,6 @@ Some users may experience a problem where Gradle projects fail to initialize. If
 
 **NOTE**: Even if you aren’t experiencing the issue, we strongly recommend that you choose one of those options to ensure that your packages are up to date.
 
-## How to update packages
-
 To ensure that packages are up to date for releases 26.05 and earlier, or if you installed 26.06 as an update instead of uninstalling and earlier version, follow these steps.
 
 1. Open **Terminal**.
