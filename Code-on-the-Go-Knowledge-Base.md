@@ -1,4 +1,5 @@
 The following pages are available:
+* [IMPORTANT for 26.06: Clean install recommended] (https://github.com/appdevforall/CodeOnTheGo/wiki/IMPORTANT-for-26.06:-Clean-install-recommended)
 * [How to create a release build](https://github.com/appdevforall/CodeOnTheGo/wiki/How-to-create-a-release-build)
 * [If your app won't build after updating Code on the Go](https://github.com/appdevforall/CodeOnTheGo/wiki/If-your-app-won%E2%80%99t-build-after-updating-Code-on-the-Go)
 * [How to save or share a log](https://github.com/appdevforall/CodeOnTheGo/wiki/Save-or-share-a-log)
