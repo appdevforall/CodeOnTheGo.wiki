@@ -8,7 +8,7 @@ To create an AAB from a project, follow these steps:
 4. Make sure that the correct task is selected.
 5. Tap the green <b>Run</b> button. The AAB(s) you selected will be created.
 
-Debug builds are stored in `CodeOnTheGoProjects/projectname/app/build/outputs/bundle/debug/`.
+Debug AABs are stored in `CodeOnTheGoProjects/projectname/app/build/outputs/bundle/debug/`.
 
-Release builds are stored in `CodeOnTheGoProjects/projectname/app/build/outputs/bundle/release/`.
+Release AABs are stored in `CodeOnTheGoProjects/projectname/app/build/outputs/bundle/release/`.
 
