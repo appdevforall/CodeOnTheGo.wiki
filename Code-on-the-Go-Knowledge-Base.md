@@ -1,4 +1,5 @@
 The following content is available:
+* [Create an Android App Bundle (AAB)](https://github.com/appdevforall/CodeOnTheGo/wiki/Create-an-Android-App-Bundle-(AAB))
 * [If using 26.05 or earlier, perform a clean install of the latest version](https://github.com/appdevforall/CodeOnTheGo/wiki/If-using-26.05-or-earlier,-perform-a-clean-install-of-the-latest-version)
 * [How to create a release build](https://github.com/appdevforall/CodeOnTheGo/wiki/How-to-create-a-release-build)
 * [If your app won't build after updating Code on the Go](https://github.com/appdevforall/CodeOnTheGo/wiki/If-your-app-won%E2%80%99t-build-after-updating-Code-on-the-Go)
