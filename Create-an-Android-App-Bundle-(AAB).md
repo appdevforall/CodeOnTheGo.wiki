@@ -4,9 +4,9 @@ To create an AAB from a project, follow these steps:
 * To build a debug AAB, select `app:bundleDebug`
 * To build a release AAB, select `app:bundleRelease`
 * To build an AAB for all variants, select `app:bundle`
-3. Tap the green <b>Build</b> button. A confirmation page is displayed.
+3. Tap the green <b>Run</b> button. A confirmation page is displayed.
 4. Make sure that the correct task is selected.
-5. Tap the green <b>Build</b> button. The AAB(s) you selected will be created.
+5. Tap the green <b>Run</b> button. The AAB(s) you selected will be created.
 
 Debug builds are stored in `CodeOnTheGoProjects/projectname/app/build/outputs/bundle/debug/`.
 
