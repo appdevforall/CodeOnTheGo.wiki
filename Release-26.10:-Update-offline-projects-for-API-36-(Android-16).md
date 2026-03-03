@@ -10,4 +10,7 @@ To manually update the SDK version in build.gradle.kts, follow these steps:
 3. Change the final character on the line to `6` so that the text says `36`.
 4. Scroll or use the search feature to find the text `targetSdk`. 
 5. Change the final character on the line to `6` so that the text says `36`.
-6. Save your changes to the file. 
+6. Save your changes to the file.
+7. Follow the prompt to sync your changes. 
+
+[Click here to watch a short video demonstrating how to update the file](https://youtube.com/shorts/Hm7CjAfBpeo?feature=share)
