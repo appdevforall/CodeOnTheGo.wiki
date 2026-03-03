@@ -5,9 +5,9 @@ Code on the Go has upgraded from Android SDK 33 to SDK 36. To prevent build fail
 
 To manually update the SDK version in build.gradle.kts, follow these steps:
 
-1. Open `app/build.gradle.kts`.
+1. At the top level of the project, open `app/build.gradle.kts`.
 2. Scroll or use the search feature to find the text `compileSdk`. 
 3. Change the final character on the line to `6` so that the text says `36`.
 4. Scroll or use the search feature to find the text `targetSdk`. 
-5. Change the final character on the line to `6` so that the text says `36`.]
+5. Change the final character on the line to `6` so that the text says `36`.
 6. Save your changes to the file. 
