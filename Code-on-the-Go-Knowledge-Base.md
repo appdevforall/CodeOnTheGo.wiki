@@ -1,4 +1,6 @@
 The following content is available:
+* [How to install Code on the Go on RTL devices](https://github.com/appdevforall/CodeOnTheGo/wiki/How-to-install-Code-on-the-Go-on-RTL-devices
+)
 * [Create an Android App Bundle (AAB)](https://github.com/appdevforall/CodeOnTheGo/wiki/Create-an-Android-App-Bundle-(AAB))
 * [If using 26.05 or earlier, perform a clean install of the latest version](https://github.com/appdevforall/CodeOnTheGo/wiki/If-using-26.05-or-earlier,-perform-a-clean-install-of-the-latest-version)
 * [How to create a release build](https://github.com/appdevforall/CodeOnTheGo/wiki/How-to-create-a-release-build)
