@@ -1,0 +1,1 @@
+Code on the Go currently requires a Left-to-Right (LTR) system language during setup. Please temporarily switch your system language to English to complete the installation. You can switch back to your original language immediately afterward.
