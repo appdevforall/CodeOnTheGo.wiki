@@ -1,4 +1,5 @@
 The following content is available:
+* [Plugin Experimental Flag API](https://github.com/appdevforall/CodeOnTheGo/wiki/Plugin-Experimental-Flag-API)
 * [Keyboard shortcuts](https://github.com/appdevforall/CodeOnTheGo/wiki/Keyboard-shortcuts)
 * [Installing Code on the Go on RTL devices](https://github.com/appdevforall/CodeOnTheGo/wiki/Workaround:-RTL-devices)
 * [Create an Android App Bundle (AAB)](https://github.com/appdevforall/CodeOnTheGo/wiki/Create-an-Android-App-Bundle-(AAB))
