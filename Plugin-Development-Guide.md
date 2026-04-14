@@ -1,9 +1,14 @@
+# Code on the Go Plugin Development Guide
+
+*This is an extension of the* [https://appdevforall.atlassian.net/wiki/x/BABRG](https://appdevforall.atlassian.net/wiki/x/BABRG) *document and should be considered more detailed and updated*
 
 <a id="overview"></a>
 
 ## Overview
 
 Code on the Go supports plugins that extend IDE functionality.
+
+Error rendering macro 'toc' : null
 
 * * *
 
@@ -1898,35 +1903,63 @@ class MyPlugin : IPlugin {
     }
 }
 ```
-Build Actions Extension API
----------------------------
+
+<a id="build-actions-extension-api"></a>
+
+## Build Actions Extension API
 
 Adds first-class API for plugins to declare build actions (shell commands and Gradle tasks), execute them with streaming output to the Build Output panel, and control toolbar action visibility.
 
-**Required permission:** system.commands
+**Required permission:** `system.commands`
 
-`interface BuildActionExtension : IPlugin {     fun getBuildActions(): List<PluginBuildAction>     fun toolbarActionsToHide(): Set<String> = emptySet()     fun onActionStarted(actionId: String) {}     fun onActionCompleted(actionId: String, result: CommandResult) {} }`
+```
+interface BuildActionExtension : IPlugin {
+    fun getBuildActions(): List<PluginBuildAction>
+    fun toolbarActionsToHide(): Set<String> = emptySet()
+    fun onActionStarted(actionId: String) {}
+    fun onActionCompleted(actionId: String, result: CommandResult) {}
+}
+```
+
+<a id="getbuildactions-listpluginbuildaction"></a>
 
 ### getBuildActions(): List<PluginBuildAction>
 
 Returns build actions to show as toolbar buttons. Called each time the toolbar renders.
 
+<a id="toolbaractionstohide-setstring"></a>
+
 ### toolbarActionsToHide(): Set<String>
 
-Returns built-in toolbar action IDs to hide while this plugin is active. Use ToolbarActionIds constants. Only IDs in ToolbarActionIds.ALL are accepted; unknown IDs are ignored.
+Returns built-in toolbar action IDs to hide while this plugin is active. Use `ToolbarActionIds` constants. Only IDs in `ToolbarActionIds.ALL` are accepted; unknown IDs are ignored.
+
+<a id="onactionstartedactionid-string"></a>
 
 ### onActionStarted(actionId: String)
 
 Called when one of your actions begins executing.
 
+<a id="onactioncompletedactionid-string-result-commandresult"></a>
+
 ### onActionCompleted(actionId: String, result: CommandResult)
 
-Called when an action finishes. The result is CommandResult.Success, CommandResult.Failure, or CommandResult.Cancelled.
+Called when an action finishes. The `result` is `CommandResult.Success`, `CommandResult.Failure`, or `CommandResult.Cancelled`.
 
-PluginBuildAction
------------------
+<a id="pluginbuildaction"></a>
 
-`data class PluginBuildAction(     val id: String,     val name: String,     val description: String,     val icon: Int? = null,     val category: BuildActionCategory = BuildActionCategory.CUSTOM,     val command: CommandSpec,     val timeoutMs: Long = 600_000 )`
+## PluginBuildAction
+
+```
+data class PluginBuildAction(
+    val id: String,
+    val name: String,
+    val description: String,
+    val icon: Int? = null,
+    val category: BuildActionCategory = BuildActionCategory.CUSTOM,
+    val command: CommandSpec,
+    val timeoutMs: Long = 600_000
+)
+```
 
 **id**: Unique identifier within your plugin.
 
@@ -1934,220 +1967,262 @@ PluginBuildAction
 
 **description**: Human-readable description.
 
-**icon**: Drawable resource ID (R.drawable.xxx). Should be a 24dp vector with fillColor="@android:color/white". The IDE applies theme-aware tinting at runtime. Defaults to the built-in run icon if null.
+**icon**: Drawable resource ID (`R.drawable.xxx`). Should be a 24dp vector with `fillColor="@android:color/white"`. The IDE applies theme-aware tinting at runtime. Defaults to the built-in run icon if null.
 
-**category**: BUILD, TEST, DEPLOY, LINT, or CUSTOM. Informational only.
+**category**: `BUILD`, `TEST`, `DEPLOY`, `LINT`, or `CUSTOM`. Informational only.
 
-**command**: A CommandSpec.ShellCommand or CommandSpec.GradleTask.
+**command**: A `CommandSpec.ShellCommand` or `CommandSpec.GradleTask`.
 
 **timeoutMs**: Max execution time in milliseconds. Default 10 minutes. Command is killed on timeout.
 
-CommandSpec
------------
+<a id="commandspec"></a>
 
-`sealed class CommandSpec {     data class ShellCommand(         val executable: String,         val arguments: List<String> = emptyList(),         val workingDirectory: String? = null,         val environment: Map<String, String> = emptyMap()     ) : CommandSpec()      data class GradleTask(         val taskPath: String,         val arguments: List<String> = emptyList()     ) : CommandSpec() }`
+## CommandSpec
 
-**ShellCommand**: Runs a command via ProcessBuilder. workingDirectory defaults to the project root and must be within the project directory.
+```
+sealed class CommandSpec {
+    data class ShellCommand(
+        val executable: String,
+        val arguments: List<String> = emptyList(),
+        val workingDirectory: String? = null,
+        val environment: Map<String, String> = emptyMap()
+    ) : CommandSpec()
 
-**GradleTask**: Runs a Gradle task using the project's gradlew wrapper. taskPath examples: "lint", "assembleDebug", ":app:test".
+    data class GradleTask(
+        val taskPath: String,
+        val arguments: List<String> = emptyList()
+    ) : CommandSpec()
+}
+```
 
-CommandResult
--------------
+**ShellCommand**: Runs a command via `ProcessBuilder`. `workingDirectory` defaults to the project root and must be within the project directory.
 
-Received in onActionCompleted().
+**GradleTask**: Runs a Gradle task using the project's `gradlew` wrapper. `taskPath` examples: `"lint"`, `"assembleDebug"`, `":app:test"`.
 
-**Success**: Exit code 0. Contains exitCode, stdout, stderr, durationMs.
+<a id="commandresult"></a>
 
-**Failure**: Non-zero exit, timeout, or failed to start. Contains exitCode, stdout, stderr, error (additional context), durationMs.
+## CommandResult
 
-**Cancelled**: User cancelled or plugin unloaded. Contains partialStdout, partialStderr.
+Received in `onActionCompleted()`.
 
-ToolbarActionIds
-----------------
+**Success**: Exit code 0. Contains `exitCode`, `stdout`, `stderr`, `durationMs`.
 
-Constants for all built-in toolbar actions, used with toolbarActionsToHide().
+**Failure**: Non-zero exit, timeout, or failed to start. Contains `exitCode`, `stdout`, `stderr`, `error` (additional context), `durationMs`.
 
-Constant
+**Cancelled**: User cancelled or plugin unloaded. Contains `partialStdout`, `partialStderr`.
 
-ID
+<a id="toolbaractionids"></a>
 
-QUICK\_RUN
+## ToolbarActionIds
 
-ide.editor.build.quickRun
+Constants for all built-in toolbar actions, used with `toolbarActionsToHide()`.
 
-PROJECT\_SYNC
+| Constant | ID  |
+| --- | --- |
+| `QUICK_RUN` | `ide.editor.build.quickRun` |
+| `PROJECT_SYNC` | `ide.editor.syncProject` |
+| `DEBUG` | `ide.editor.build.debug` |
+| `RUN_TASKS` | `ide.editor.build.runTasks` |
+| `UNDO` | `ide.editor.code.text.undo` |
+| `REDO` | `ide.editor.code.text.redo` |
+| `SAVE` | `ide.editor.files.saveAll` |
+| `PREVIEW_LAYOUT` | `ide.editor.previewLayout` |
+| `FIND` | `ide.editor.find` |
+| `FIND_IN_FILE` | `ide.editor.find.inFile` |
+| `FIND_IN_PROJECT` | `ide.editor.find.inProject` |
+| `LAUNCH_APP` | `ide.editor.launchInstalledApp` |
+| `DISCONNECT_LOG_SENDERS` | `ide.editor.service.logreceiver.disconnectSenders` |
+| `GENERATE_XML` | `ide.editor.generatexml` |
 
-ide.editor.syncProject
+<a id="idecommandservice"></a>
 
-DEBUG
+## IdeCommandService
 
-ide.editor.build.debug
+Service for executing commands programmatically. Available via `ServiceRegistry`. Use this when you need more control than the declarative `getBuildActions()` approach; for example, chaining commands or processing output in code.
 
-RUN\_TASKS
+**Required permission:** `system.commands`
 
-ide.editor.build.runTasks
+```
+interface IdeCommandService {
+    fun executeCommand(spec: CommandSpec, timeoutMs: Long = 600_000): CommandExecution
+    fun isCommandRunning(executionId: String): Boolean
+    fun cancelCommand(executionId: String): Boolean
+    fun getRunningCommandCount(): Int
+}
+```
 
-UNDO
+`executeCommand()` starts a command and returns a `CommandExecution` handle. Throws `SecurityException` without `SYSTEM_COMMANDS` permission.
 
-ide.editor.code.text.undo
+<a id="commandexecution"></a>
 
-REDO
+## CommandExecution
 
-ide.editor.code.text.redo
+```
+interface CommandExecution {
+    val executionId: String
+    val output: Flow<CommandOutput>
+    suspend fun await(): CommandResult
+    fun cancel()
+}
+```
 
-SAVE
+**output**: Kotlin `Flow` emitting `CommandOutput.StdOut`, `CommandOutput.StdErr`, and `CommandOutput.ExitCode` in real time.
 
-ide.editor.files.saveAll
+**await()**: Suspends until the command completes and returns `CommandResult`.
 
-PREVIEW\_LAYOUT
+**cancel()**: Forcibly terminates the command. `await()` returns `CommandResult.Cancelled`.
 
-ide.editor.previewLayout
+<a id="ui-behavior"></a>
 
-FIND
-
-ide.editor.find
-
-FIND\_IN\_FILE
-
-ide.editor.find.inFile
-
-FIND\_IN\_PROJECT
-
-ide.editor.find.inProject
-
-LAUNCH\_APP
-
-ide.editor.launchInstalledApp
-
-DISCONNECT\_LOG\_SENDERS
-
-ide.editor.service.logreceiver.disconnectSenders
-
-GENERATE\_XML
-
-ide.editor.generatexml
-
-IdeCommandService
------------------
-
-Service for executing commands programmatically. Available via ServiceRegistry. Use this when you need more control than the declarative getBuildActions() approach; for example, chaining commands or processing output in code.
-
-**Required permission:** system.commands
-
-`interface IdeCommandService {     fun executeCommand(spec: CommandSpec, timeoutMs: Long = 600_000): CommandExecution     fun isCommandRunning(executionId: String): Boolean     fun cancelCommand(executionId: String): Boolean     fun getRunningCommandCount(): Int }`
-
-executeCommand() starts a command and returns a CommandExecution handle. Throws SecurityException without SYSTEM\_COMMANDS permission.
-
-CommandExecution
-----------------
-
-`interface CommandExecution {     val executionId: String     val output: Flow<CommandOutput>     suspend fun await(): CommandResult     fun cancel() }`
-
-**output**: Kotlin Flow emitting CommandOutput.StdOut, CommandOutput.StdErr, and CommandOutput.ExitCode in real time.
-
-**await()**: Suspends until the command completes and returns CommandResult.
-
-**cancel()**: Forcibly terminates the command. await() returns CommandResult.Cancelled.
-
-UI Behavior
------------
+## UI Behavior
 
 When a plugin build action is triggered:
 
-1.  Progress indicator appears at the top of the editor
-    
-2.  Bottom sheet expands to the Build Output tab
-    
-3.  Toolbar icon changes to a red stop icon (tap to cancel)
-    
-4.  Output streams line-by-line into Build Output
-    
-5.  On completion, progress hides and icon reverts
-    
+1. Progress indicator appears at the top of the editor
+2. Bottom sheet expands to the Build Output tab
+3. Toolbar icon changes to a red stop icon (tap to cancel)
+4. Output streams line-by-line into Build Output
+5. On completion, progress hides and icon reverts
 
-Security
---------
+<a id="security"></a>
 
-Constraint
+## Security
 
-Detail
+| Constraint | Detail |
+| --- | --- |
+| Permission | `system.commands` required |
+| Working directory | Must be within the project directory |
+| Concurrency | Max 3 commands per plugin |
+| Timeout | Configurable per action, default 10 min |
+| Output cap | 10MB max stdout/stderr |
+| Toolbar hiding | Only `ToolbarActionIds.ALL` values accepted |
 
-Permission
+<a id="manifest"></a>
 
-system.commands required
+## Manifest
 
-Working directory
+Add `system.commands` to your permissions:
 
-Must be within the project directory
+```
+<meta-data android:name="plugin.permissions" android:value="system.commands,filesystem.read" />
+```
 
-Concurrency
+<a id="custom-scripts-scriptsjson"></a>
 
-Max 3 commands per plugin
+## Custom Scripts (scripts.json)
 
-Timeout
+Plugins can also read a `.codeonthego/scripts.json` file from the project root to let users define their own commands. This is the recommended pattern for plugins that support arbitrary project types.
 
-Configurable per action, default 10 min
-
-Output cap
-
-10MB max stdout/stderr
-
-Toolbar hiding
-
-Only ToolbarActionIds.ALL values accepted
-
-Manifest
---------
-
-Add system.commands to your permissions:
-
-`<meta-data android:name="plugin.permissions" android:value="system.commands,filesystem.read" />`
-
-Custom Scripts (scripts.json)
------------------------------
-
-Plugins can also read a .codeonthego/scripts.json file from the project root to let users define their own commands. This is the recommended pattern for plugins that support arbitrary project types.
+<a id="format"></a>
 
 ### Format
 
-`{   "scripts": [     {       "name": "Run App",       "command": "node app.js",       "icon": "run"     },     {       "name": "Install Deps",       "command": "npm install",       "icon": "download"     },     {       "name": "Run Tests",       "command": "npm test",       "icon": "test"     }   ] }`
+```
+{
+  "scripts": [
+    {
+      "name": "Run App",
+      "command": "node app.js",
+      "icon": "run"
+    },
+    {
+      "name": "Install Deps",
+      "command": "npm install",
+      "icon": "download"
+    },
+    {
+      "name": "Run Tests",
+      "command": "npm test",
+      "icon": "test"
+    }
+  ]
+}
+```
 
 **name**: Toolbar button label.
 
-**command**: Shell command to execute. Supports pipes, redirects, and chained commands (run via sh -c).
+**command**: Shell command to execute. Supports pipes, redirects, and chained commands (run via `sh -c`).
 
-**icon**: Maps to a bundled icon set: run (play), build (wrench), test (checkmark), download (arrow), clean (trash), deploy (cloud upload). Defaults to run.
+**icon**: Maps to a bundled icon set: `run` (play), `build` (wrench), `test` (checkmark), `download` (arrow), `clean` (trash), `deploy` (cloud upload). Defaults to `run`.
 
-Example usage: Static build actions
------------------------------------
+<a id="example-usage-static-build-actions"></a>
 
-`class CMakePlugin : IPlugin, BuildActionExtension {      private lateinit var context: PluginContext      override fun initialize(context: PluginContext): Boolean {         this.context = context; return true     }     override fun activate(): Boolean = true     override fun deactivate(): Boolean = true     override fun dispose() {}      override fun getBuildActions() = listOf(         PluginBuildAction(             id = "cmake-build", name = "CMake Build",             description = "Build with CMake",             icon = R.drawable.ic_build,             category = BuildActionCategory.BUILD,             command = CommandSpec.ShellCommand("cmake", listOf("--build", "build/"))         )     )      override fun toolbarActionsToHide() = setOf(         ToolbarActionIds.QUICK_RUN,         ToolbarActionIds.DEBUG,         ToolbarActionIds.RUN_TASKS     )      override fun onActionCompleted(actionId: String, result: CommandResult) {         when (result) {             is CommandResult.Success -> context.logger.info("Done in ${result.durationMs}ms")             is CommandResult.Failure -> context.logger.error("Failed: ${result.error}")             is CommandResult.Cancelled -> context.logger.info("Cancelled")         }     } }`
+## Example usage: Static build actions
+
+```
+class CMakePlugin : IPlugin, BuildActionExtension {
+
+    private lateinit var context: PluginContext
+
+    override fun initialize(context: PluginContext): Boolean {
+        this.context = context; return true
+    }
+    override fun activate(): Boolean = true
+    override fun deactivate(): Boolean = true
+    override fun dispose() {}
+
+    override fun getBuildActions() = listOf(
+        PluginBuildAction(
+            id = "cmake-build", name = "CMake Build",
+            description = "Build with CMake",
+            icon = R.drawable.ic_build,
+            category = BuildActionCategory.BUILD,
+            command = CommandSpec.ShellCommand("cmake", listOf("--build", "build/"))
+        )
+    )
+
+    override fun toolbarActionsToHide() = setOf(
+        ToolbarActionIds.QUICK_RUN,
+        ToolbarActionIds.DEBUG,
+        ToolbarActionIds.RUN_TASKS
+    )
+
+    override fun onActionCompleted(actionId: String, result: CommandResult) {
+        when (result) {
+            is CommandResult.Success -> context.logger.info("Done in ${result.durationMs}ms")
+            is CommandResult.Failure -> context.logger.error("Failed: ${result.error}")
+            is CommandResult.Cancelled -> context.logger.info("Cancelled")
+        }
+    }
+}
+```
+
+<a id="building-your-code-on-the-go-plugin"></a>
 
 ### Building your Code On The Go Plugin
 
+<a id="build-release-version"></a>
+
 #### Build Release Version
 
-1.  Open the **Run Gradle Task** action in Code On The Go (find it in the toolbar)
-    
-2.  Filter for assemblePlugin
-    
-3.  Select and run the assemblePlugin task
-    
+1. Open the **Run Gradle Task** action in Code On The Go (find it in the toolbar)
+2. Filter for `assemblePlugin`
+3. Select and run the `assemblePlugin` task
 
-This builds a plugin file (a .cgp) file in build/plugin/.
+This builds a plugin file (a `.cgp`) file in `build/plugin/`.
+
+<a id="build-debug-version"></a>
 
 #### Build Debug Version
 
 You have two options:
 
-**Option 1:** Run the assemblePluginDebug Gradle task the same way as above
+**Option 1:** Run the `assemblePluginDebug` Gradle task the same way as above
 
 **Option 2:** Click the **green run button** in the toolbar to quickly build and run a debug version
 
-The debug plugin will be created as <pluginname>-debug.cgp in build/plugin/.
+The debug plugin will be created as `<pluginname>-debug.cgp` in `build/plugin/`.
+
+<a id="plugin-output-location"></a>
 
 ### Plugin Output Location
 
 After building, find your plugin at:
 
-`<your-plugin-project>/build/plugin/   myplugin.cgp           # Release build   myplugin-debug.cgp     # Debug build`
+```
+<your-plugin-project>/build/plugin/
+  myplugin.cgp           # Release build
+  myplugin-debug.cgp     # Debug build
+```
+
+*Last updated:* 13 Apr 2026
