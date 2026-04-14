@@ -1,14 +1,10 @@
 # Code on the Go Plugin Development Guide
 
-*This is an extension of the* [https://appdevforall.atlassian.net/wiki/x/BABRG](https://appdevforall.atlassian.net/wiki/x/BABRG) *document and should be considered more detailed and updated*
-
 <a id="overview"></a>
 
 ## Overview
 
 Code on the Go supports plugins that extend IDE functionality.
-
-Error rendering macro 'toc' : null
 
 * * *
 
