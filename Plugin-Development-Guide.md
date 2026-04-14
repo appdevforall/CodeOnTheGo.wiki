@@ -1,4 +1,5 @@
 # Code on the Go Plugin Development Guide
+An interactive TOC for this document is available on the right side of the page.
 
 <a id="overview"></a>
 
