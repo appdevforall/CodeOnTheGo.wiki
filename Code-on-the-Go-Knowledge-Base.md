@@ -1,7 +1,6 @@
 The following content is available:
 * [Modify project templates to use Groovy](https://github.com/appdevforall/CodeOnTheGo/wiki/Modify-project-templates-to-use-Groovy)
 * [Plugin Development Guide](https://github.com/appdevforall/CodeOnTheGo/wiki/Plugin-Development-Guide)
-* [Plugin Experimental Flag API](https://github.com/appdevforall/CodeOnTheGo/wiki/Plugin-Experimental-Flag-API)
 * [Keyboard shortcuts](https://github.com/appdevforall/CodeOnTheGo/wiki/Keyboard-shortcuts)
 * [Installing Code on the Go on RTL devices](https://github.com/appdevforall/CodeOnTheGo/wiki/Workaround:-RTL-devices)
 * [Create an Android App Bundle (AAB)](https://github.com/appdevforall/CodeOnTheGo/wiki/Create-an-Android-App-Bundle-(AAB))
