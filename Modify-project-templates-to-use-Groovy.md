@@ -25,9 +25,6 @@ To modify project templates to use Groovy instead of .kts, follow these steps.
 
 You can now create a project using your modified template. 
 
-
-Create a project using your modified template.
-
 ### Install vi
 To install the vi editor, issue these commands: 
 
