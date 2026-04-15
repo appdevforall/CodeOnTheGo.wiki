@@ -1,4 +1,5 @@
 The following content is available:
+* [Modify project templates to use Groovy](https://github.com/appdevforall/CodeOnTheGo/wiki/Modify-project-templates-to-use-Groovy)
 * [Plugin Experimental Flag API](https://github.com/appdevforall/CodeOnTheGo/wiki/Plugin-Experimental-Flag-API)
 * [Keyboard shortcuts](https://github.com/appdevforall/CodeOnTheGo/wiki/Keyboard-shortcuts)
 * [Installing Code on the Go on RTL devices](https://github.com/appdevforall/CodeOnTheGo/wiki/Workaround:-RTL-devices)
@@ -13,4 +14,4 @@ The following content is available:
 * [Switch between online and offline mode](https://github.com/appdevforall/CodeOnTheGo/wiki/Switch-between-online-and-offline-mode)
 * [Create a keystore for release builds](https://github.com/appdevforall/CodeOnTheGo/wiki/Create-a-keystore-for-release-builds)
 * [Known issue: Viewing project-wide search results](https://github.com/appdevforall/CodeOnTheGo/wiki/Known-issue:-Viewing-project%E2%80%90wide-search-results)
-* [Known issue: Known issue: IDE Logs panel may not show selection and sharing buttons](https://github.com/appdevforall/CodeOnTheGo/wiki/Known-issue:-IDE-Logs-panel-may-not-show-selection-and-sharing-buttons)
+* [Known issue: IDE Logs panel may not show selection and sharing buttons](https://github.com/appdevforall/CodeOnTheGo/wiki/Known-issue:-IDE-Logs-panel-may-not-show-selection-and-sharing-buttons)
