@@ -1,11 +1,13 @@
 # Code on the Go Plugin Development Guide
-An interactive TOC for this document is available on the right side of the page.
+An interactive TOC for the guide is located on the right side of the page.
 
 <a id="overview"></a>
 
 ## Overview
 
 Code on the Go supports plugins that extend IDE functionality.
+
+Error rendering macro 'toc' : null
 
 * * *
 
@@ -330,6 +332,8 @@ interface ResourceManager {
     fun getPluginDirectory(): File
     fun getPluginFile(path: String): File
     fun getPluginResource(name: String): ByteArray?
+    fun openPluginAsset(path: String): InputStream?
+    fun openPluginResource(name: String): InputStream?
 }
 ```
 
@@ -454,7 +458,9 @@ enum class PluginPermission(val key: String, val description: String) {
     NETWORK_ACCESS("network.access", "Access network resources"),
     SYSTEM_COMMANDS("system.commands", "Execute system commands"),
     IDE_SETTINGS("ide.settings", "Modify IDE settings"),
-    PROJECT_STRUCTURE("project.structure", "Modify project structure")
+    PROJECT_STRUCTURE("project.structure", "Modify project structure"),
+    NATIVE_CODE("native.code", "Execute native machine code"),
+    IDE_ENVIRONMENT_WRITE("ide.environment.write", "Write to IDE-managed directories such as the Android SDK, NDK, and cache")
 }
 ```
 
@@ -493,6 +499,12 @@ Allows modifying IDE settings and preferences.
 ### PROJECT\_STRUCTURE
 
 Allows modifying the project structure (creating/deleting files and folders).
+
+<a id="ide_environment_write"></a>
+
+### IDE\_ENVIRONMENT\_WRITE
+
+Allows writing to IDE-managed paths returned by `IdeEnvironmentService`. This is distinct from `FILESYSTEM_WRITE`, which is scoped to project directories. A plugin that installs an SDK or toolchain requests `ide.environment.write` and does not need `filesystem.write`.
 
 * * *
 
@@ -1256,6 +1268,7 @@ interface DocumentationExtension : IPlugin {
     fun getTooltipEntries(): List<PluginTooltipEntry>
     fun onDocumentationInstall(): Boolean = true
     fun onDocumentationUninstall() {}
+    fun getTier3DocsAssetPath(): String? = null             
 }
 ```
 
@@ -1285,8 +1298,8 @@ override fun getTooltipEntries(): List<PluginTooltipEntry> {
             summary = "The Code Analyzer finds issues in your code.",
             detail = "It checks for common mistakes, performance issues, and best practice violations. Run it regularly to keep your code clean.",
             buttons = listOf(
-                PluginTooltipButton("Learn More", "plugin/analyzer/docs/intro", 0),
-                PluginTooltipButton("View Rules", "plugin/analyzer/docs/rules", 1)
+                PluginTooltipButton("Learn More", "docs/intro.html", 0),
+                PluginTooltipButton("View Rules", "docs/rules.html", 1)       
             )
         ),
         PluginTooltipEntry(
@@ -1297,6 +1310,30 @@ override fun getTooltipEntries(): List<PluginTooltipEntry> {
     )
 }
 ```
+
+<a id="gettier3docsassetpath-string"></a>
+
+### `getTier3DocsAssetPath(): String?`
+
+Returns the subdirectory under your plugin's `src/main/assets/` that contains a Tier 3 documentation bundleHTML, CSS, JS, images, fonts, etc. Return `null` (the default) to skip Tier 3.
+
+Every file under this directory is indexed into the IDE's shared documentation database under the reserved namespace `plugin/<yourpluginid>/<relative-path>` and served by the local help web server. Link to these files from your tooltip buttons see the `uri` field below.
+
+```
+override fun getTier3DocsAssetPath(): String = "docs"
+```
+
+<a id="uri"></a>
+
+#### `uri`
+
+Target for the button. Resolved at install time, so you don't need to hand-type your plugin ID:
+
+- **Relative paths**: `"index.html"`, `"docs/rules.html"` are scoped into your plugin's own Tier 3 namespace (`plugin/<yourpluginid>/...`)  
+and served by the local help web server. This is the common case.
+- **Absolute paths**: prefix with `/` (e.g. `"/shared/some-page"`); skip the plugin-ID prefix and link to a path elsewhere in the web server.
+
+The tooltip system prefixes the final path with `<http://localhost:6174/`\> when rendering the button.
 
 <a id="ondocumentationinstall-boolean"></a>
 
@@ -1322,8 +1359,6 @@ override fun onDocumentationUninstall() {
     context.logger.info("Documentation removed")
 }
 ```
-
-* * *
 
 <a id="plugintooltipentry"></a>
 
@@ -1428,28 +1463,163 @@ interface IdeProjectService {
 
 <a id="ideeditorservice"></a>
 
-### IdeEditorService
+## IdeEditorService
 
-Provides information about the code editor state.
+Provides read and write access to the code editor: open files, buffer contents, cursor/selection state, language identity, tab control, buffer mutations, and file-change events.
 
-**Requires:** `filesystem.read` permission
+**Requires:** `filesystem.read` for read methods, `filesystem.write` for methods that open, save, or mutate buffers.
+
+Every `File` argument is path-validated. A host-supplied `PluginPathValidator` is honored if present. Otherwise, files already open in the editor are implicitly allowed, plus the default workspace roots (`CodeOnTheGoProjects`). Missing permission or disallowed path throws `SecurityException` ; no silent failures.
+
+All lines, columns, and indices are **0-based**. Ranges are **start-inclusive, end-exclusive**.
 
 ```
+data class CursorPosition(val line: Int, val column: Int, val index: Int)
+
+data class SelectionRange(
+    val startLine: Int, val startColumn: Int,
+    val endLine: Int,   val endColumn: Int,
+)
+
+fun interface FileChangeListener {
+    fun onFileChanged(file: File?)
+}
+
 interface IdeEditorService {
+    // File state
     fun getCurrentFile(): File?
     fun getOpenFiles(): List<File>
     fun isFileOpen(file: File): Boolean
+    fun isFileModified(file: File): Boolean
+    fun getModifiedFiles(): List<File>
+
+    // Buffer content
+    fun getCurrentFileContent(): String?
+    fun getFileContent(file: File): String?
+    fun getCurrentLineText(): String?
+    fun getLineText(file: File, lineNumber: Int): String?
+    fun getLineCount(file: File): Int
+
+    // Cursor and selection
     fun getCurrentSelection(): String?
+    fun getCurrentCursorPosition(): CursorPosition?
+    fun getCurrentSelectionRange(): SelectionRange?
+    fun getWordAtCursor(): String?
+
+    // Language identity
+    fun getCurrentLanguageId(): String?
+    fun getFileLanguageId(file: File): String?
+
+    // Tab control
+    fun openFile(file: File): Boolean
+    fun openFileAt(file: File, line: Int, column: Int): Boolean
+    fun saveCurrentFile(): Boolean
+
+    // Buffer edits
+    fun insertTextAtCursor(text: String): Boolean
+    fun replaceSelection(text: String): Boolean
+    fun appendToLine(file: File, line: Int, text: String): Boolean
+    fun prependToLine(file: File, line: Int, text: String): Boolean
+    fun replaceLine(file: File, line: Int, newText: String): Boolean
+    fun insertLineBefore(file: File, line: Int, text: String): Boolean
+    fun deleteLine(file: File, line: Int): Boolean
+    fun replaceRange(file: File, range: SelectionRange, newText: String): Boolean
+
+    // Events
+    fun addFileChangeListener(listener: FileChangeListener)
+    fun removeFileChangeListener(listener: FileChangeListener)
 }
 ```
 
-**getCurrentFile()** returns the file currently being edited (the active tab). Returns `null` if no file is open.
+<a id="file-state"></a>
 
-**getOpenFiles()** returns all files currently open in editor tabs.
+### File state
 
-**isFileOpen(file: File)** checks if a specific file is currently open in any tab.
+`getCurrentFile()` returns the file in the active tab. When the foreground tab is a plugin tab, it falls back to the last active real file as long as it is still open. Returns `null` if nothing is open.
 
-**getCurrentSelection()** returns the currently selected text in the active editor. Returns `null` if nothing is selected.
+`getOpenFiles()` returns all files in editor tabs, filtered by path validation.
+
+`isFileOpen(file)` returns whether the file has an open tab.
+
+`isFileModified(file)` returns `true` if the open file has unsaved buffer changes.
+
+`getModifiedFiles()` returns every open file with unsaved changes, filtered by path validation.
+
+<a id="buffer-content"></a>
+
+### Buffer content
+
+`getCurrentFileContent()` returns the full live buffer of the active editor, including unsaved edits. Returns `null` if no file is active.
+
+`getFileContent(file)` returns the live buffer of any open file, or `null` if it is not open. Does not read from disk; use `IdeFileService.readFile` for that.
+
+`getCurrentLineText()` returns the text of the line under the cursor.
+
+`getLineText(file, lineNumber)` returns a specific 0-based line from an open file, or `null` if out of range.
+
+`getLineCount(file)` returns the line count of an open file, or `0` if not open.
+
+<a id="cursor-and-selection"></a>
+
+### Cursor and selection
+
+`getCurrentSelection()` returns the selected text, or `null` if nothing is selected.
+
+`getCurrentCursorPosition()` returns the cursor as a `CursorPosition` with `line`, `column`, and absolute `index`.
+
+`getCurrentSelectionRange()` returns the selection as a `SelectionRange`, or `null` if nothing is selected.
+
+`getWordAtCursor()` returns the word under the cursor. Word characters are `[A-Za-z0-9_]`. Returns `null` if the cursor is not inside a word.
+
+<a id="language-identity"></a>
+
+### Language identity
+
+`getCurrentLanguageId()` and `getFileLanguageId(file)` return a lowercase language tag derived from the file extension. Known tags: `kotlin`, `java`, `xml`, `json`, `groovy`, `markdown`, `yaml`, `properties`, `shell`, `c`, `cpp`, `python`, `javascript`, `typescript`, `html`, `css`. Unknown extensions fall through to the raw extension; files with no extension return `null`.
+
+<a id="tab-control"></a>
+
+### Tab control
+
+`openFile(file)` opens the file in a new tab if not already open. Returns `true` as long as an editor activity is attached; the open itself is asynchronous.
+
+`openFileAt(file, line, column)` opens the file and moves the cursor to the given 0-based position.
+
+`saveCurrentFile()` saves the active tab. Returns `false` if no real file is in the foreground.
+
+<a id="buffer-edits"></a>
+
+### Buffer edits
+
+`insertTextAtCursor(text)` inserts at the cursor, replacing any selection.
+
+`replaceSelection(text)` replaces the current selection. Returns `false` if nothing is selected.
+
+`appendToLine(file, line, text)` inserts at the end of the given line.
+
+`prependToLine(file, line, text)` inserts at column 0 of the given line.
+
+`replaceLine(file, line, newText)` replaces the content of the line without touching its trailing newline.
+
+`insertLineBefore(file, line, text)` inserts a new line before the given line. If the `text` does not end in `\\n`, one is appended.
+
+`deleteLine(file, line)` removes the line and its trailing newline. Handles the last-line and only-line cases cleanly.
+
+`replaceRange(file, range, newText)` replaces any `SelectionRange` with new text. Use this when the line-level helpers are not enough.
+
+<a id="events"></a>
+
+### Events
+
+`addFileChangeListener(listener)` registers a `FileChangeListener` notified when the user switches tabs. The `file` argument is `null` when the active tab has no backing file (e.g. a plugin tab). Listeners registered before the editor activity is up are buffered and replayed when it attaches, so registration is safe during early boot.
+
+`removeFileChangeListener(listener)` unregisters a previously registered listener. Always remove in `deactivate()` or `dispose()`.
+
+<a id="threading"></a>
+
+### Threading
+
+Write methods marshal to the main thread internally and run inside a single batched edit, so each call is one undo step. The calling thread blocks until the edit completes. The service holds a `WeakReference` to the editor activity; after the activity is destroyed, methods return `null` or `false` instead of throwing.
 
 <a id="idefileservice"></a>
 
@@ -1478,6 +1648,196 @@ interface IdeFileService {
 **insertAfterPattern(file: File, pattern: String, content: String)** finds the first occurrence of the pattern and inserts content immediately after it. Returns `true` if the pattern was found and content was inserted.
 
 **replaceInFile(file: File, oldText: String, newText: String)** replaces all occurrences of oldText with newText. Returns `true` if at least one replacement was made.
+
+<a id="ideenvironmentservice"></a>
+
+## IdeEnvironmentService
+
+Resolves IDE-managed directories without the plugin hardcoding paths.
+
+Requires: no permission to read paths; writes through `IdeFileService` or `IdeArchiveService` require `ide.environment.write`.
+
+```
+interface IdeEnvironmentService {
+    fun getIdeHomeDirectory(): File
+    fun getAndroidHomeDirectory(): File
+    fun getNdkDirectory(): File
+    fun getTmpDirectory(): File
+    fun getPluginDataDirectory(): File
+}
+```
+
+`getIdeHomeDirectory()` returns the root of IDE-managed data. Holds caches, templates, snippets, tooling, and per-plugin data. Resolves to `$HOME/.cg` on a real device.
+
+`getAndroidHomeDirectory()` returns the root of the Android SDK installation managed by the IDE. Equivalent to `$ANDROID_HOME` exported to build processes. Platforms, build-tools, and the NDK live beneath this directory.
+
+`getNdkDirectory()` returns the NDK install root, equivalent to `$ANDROID_HOME/ndk`.
+
+`getTmpDirectory()` returns scratch space for short-lived files (e.g. staging an archive before extraction). Contents may be evicted between plugin activations; do not rely on persistence.
+
+`getPluginDataDirectory()` returns a per-plugin persistent data directory, auto-created on first access. Scoped to the calling plugin. Survives IDE restarts. Use for plugin state that needs to outlive enable/disable cycles. Two plugins calling this get different directories.
+
+```
+val env = context.services.get(IdeEnvironmentService::class.java) ?: return
+val ndkTarget = File(env.getNdkDirectory(), "cmake")
+val pluginState = File(env.getPluginDataDirectory(), "state.json")
+```
+
+<a id="idearchiveservice"></a>
+
+## IdeArchiveService
+
+Extracts bundled archives into IDE-managed or project directories. Uses `commons-compress` plus `org.tukaani:xz` centrally so plugins do not each bundle compression libs.
+
+Requires: `filesystem.write` or `ide.environment.write` depending on destination.
+
+```
+interface IdeArchiveService {
+    fun extract(
+        source: InputStream,
+        format: ArchiveFormat,
+        destination: File,
+        onProgress: ((bytesProcessed: Long, currentEntry: String?) -> Unit)? = null
+    ): ExtractResult
+}
+```
+
+`extract(source, format, destination, onProgress)` decompresses `source` into `destination`.
+
+For single-stream formats (`ArchiveFormat.XZ`, `ArchiveFormat.GZIP`), `destination` is the output file path and the decompressed stream is written there as a single file.
+
+For multi-entry formats (`ArchiveFormat.TAR`, `TAR_XZ`, `TAR_GZ`, `ZIP`), `destination` is the output directory and entries are extracted into it. The directory is created if it does not exist.
+
+`onProgress` is invoked roughly every 1 MiB and once at the end of each entry. `bytesProcessed` is the running total written so far. `currentEntry` is the entry name for multi-entry formats or the destination file name for single-stream formats.
+
+The caller owns `source` and must close it. Use `stream.use { ... }`.
+
+`extract` is synchronous and CPU-bound for large archives. Call from a background dispatcher. Cancellation cooperates with coroutine cancellation: `extract` checks `Thread.interrupted()` between buffer reads and entries, and returns `ExtractResult.Failure(InterruptedException(...))` on interrupt.
+
+Returned `ExtractResult` is a sealed hierarchy. Always handle both arms.
+
+```
+val result = context.resources.openPluginAsset("ndk-cmake.tar.xz")!!.use { stream ->
+    archive.extract(
+        source = stream,
+        format = ArchiveFormat.TAR_XZ,
+        destination = File(env.getNdkDirectory(), "cmake")
+    ) { bytes, entry ->
+        context.logger.debug("extracted ${bytes / 1_048_576} MiB (${entry.orEmpty()})")
+    }
+}
+when (result) {
+    is ExtractResult.Success -> context.logger.info("${result.filesExtracted} files, ${result.bytesWritten / 1_048_576} MiB")
+    is ExtractResult.Failure -> context.logger.error("extract failed", result.error)
+}
+```
+
+<a id="archive-security"></a>
+
+### Archive security
+
+`extract` applies three protections for multi-entry formats:
+
+- Zip slip: every entry's canonical resolved path must be a descendant of `destination`. Entries like `../../etc/passwd` are rejected with `SecurityException("archive entry escapes destination")`.
+- Tar symlinks and hardlinks: rejected outright. A tar containing links fails the whole extraction.
+- Unreadable entries: an entry that commons-compress reports as undecodable (encrypted, unsupported compression) fails rather than being silently skipped.
+
+The destination itself is validated against the same path allowlist as `IdeFileService`.
+
+<a id="archiveformat"></a>
+
+### ArchiveFormat
+
+```
+enum class ArchiveFormat {
+    XZ,
+    GZIP,
+    TAR,
+    TAR_XZ,
+    TAR_GZ,
+    ZIP
+}
+```
+
+<a id="extractresult"></a>
+
+### ExtractResult
+
+```
+sealed class ExtractResult {
+    data class Success(val bytesWritten: Long, val filesExtracted: Int) : ExtractResult()
+    data class Failure(val error: Throwable) : ExtractResult()
+}
+```
+
+`Success.bytesWritten` counts uncompressed bytes written to disk. `Success.filesExtracted` counts file entries (not directories). `Failure.error` carries the root cause: `IOException`, `SecurityException`, `InterruptedException`, or a format-specific exception.
+
+<a id="idefileservice-updated"></a>
+
+## IdeFileService (updated)
+
+Three new methods for binary payloads and cleanup.
+
+Requires: `filesystem.write` or `ide.environment.write`.
+
+```
+interface IdeFileService {
+    // existing text methods unchanged
+    fun readFile(file: File): String?
+    fun writeFile(file: File, content: String): Boolean
+    fun appendToFile(file: File, content: String): Boolean
+    fun insertAfterPattern(file: File, pattern: String, content: String): Boolean
+    fun replaceInFile(file: File, oldText: String, newText: String): Boolean
+
+    // new
+    fun writeBinary(file: File, data: ByteArray): Boolean
+    fun writeStream(file: File, input: InputStream): Long
+    fun delete(file: File): Boolean
+}
+```
+
+`writeBinary(file, data)` replaces the file contents with `data`. Use this for small binary blobs (shaders, configs, seed data). Do not pass a 200 MB `ByteArray`; use `writeStream` or `IdeArchiveService.extract` instead. Returns `true` on success.
+
+`writeStream(file, input)` pipes `input` into `file` with a 64 KiB buffer. Preferred for any payload where you have an `InputStream` and don't want to buffer the full contents in memory. Returns the number of bytes written, or `-1` on failure. Cooperates with `Thread.interrupted()` for cancellation. The caller owns `input` and must close it.
+
+```
+context.resources.openPluginAsset("seed.db")?.use { stream ->
+    val bytes = fileService.writeStream(File(env.getPluginDataDirectory(), "seed.db"), stream)
+    context.logger.info("wrote $bytes bytes")
+}
+```
+
+`delete(file)` removes a file or directory. Directories are removed recursively. Returns `true` on success, including when the target did not exist (idempotent cleanup). Required for plugins that install files in `activate()` and need to remove them in `deactivate()`; the prior API had no delete method.
+
+```
+override fun deactivate(): Boolean {
+    val env = context.services.get(IdeEnvironmentService::class.java) ?: return true
+    val files = context.services.get(IdeFileService::class.java) ?: return true
+    files.delete(File(env.getNdkDirectory(), "cmake"))
+    return true
+}
+```
+
+<a id="path-allowlist-updated"></a>
+
+### Path allowlist (updated)
+
+The default allowlist used by `IdeFileService` and `IdeArchiveService` now widens when the plugin holds `IDE_ENVIRONMENT_WRITE`.
+
+Always allowed (any plugin with `FILESYSTEM_WRITE`):
+
+- `/storage/emulated/0/CodeOnTheGoProjects`
+- `/sdcard/CodeOnTheGoProjects`
+- `$HOME/CodeOnTheGoProjects`
+- `/tmp/CodeOnTheGoProject`
+
+Additionally allowed with `IDE_ENVIRONMENT_WRITE`:
+
+- Anywhere under `$ANDROID_HOME` (SDK, NDK, platforms, build-tools)
+- Anywhere under `$TMP_DIR`
+- Anywhere under `$IDE_HOME/plugins/<pluginId>/` (this plugin's dir only)
+
+Writes outside these paths throw `SecurityException("Plugin <id> does not have access to path: <absolute>")` before any IO happens.
 
 <a id="idebuildservice"></a>
 
@@ -2184,6 +2544,140 @@ class CMakePlugin : IPlugin, BuildActionExtension {
 }
 ```
 
+<a id="snippet-extension-api"></a>
+
+# Snippet Extension API
+
+Plugins can contribute code completion snippets to any language via `SnippetExtension`.
+
+<a id="snippetextension"></a>
+
+## SnippetExtension
+
+Implement this interface alongside `IPlugin` to contribute snippets.
+
+```
+interface SnippetExtension : IPlugin {
+    fun getSnippetContributions(): List<SnippetContribution>
+}
+```
+
+<a id="getsnippetcontributions-listsnippetcontribution"></a>
+
+### getSnippetContributions(): List<SnippetContribution>
+
+Called during plugin activation. Returns all snippets your plugin contributes. Each entry maps to a single auto-complete suggestion in the editor.
+
+```
+class MyPlugin : IPlugin, SnippetExtension {
+
+    private lateinit var context: PluginContext
+
+    override fun initialize(context: PluginContext): Boolean {
+        this.context = context
+        return true
+    }
+    override fun activate(): Boolean = true
+    override fun deactivate(): Boolean = true
+    override fun dispose() {}
+
+    override fun getSnippetContributions() = listOf(
+        SnippetContribution(
+            language = "kotlin",
+            scope = "kotlin",
+            prefix = "logd",
+            description = "Log a debug message",
+            body = listOf("Log.d(\"${1:TAG}\", \"${2:message}\")")
+        ),
+        SnippetContribution(
+            language = "java",
+            scope = "java",
+            prefix = "sout",
+            description = "Print to stdout",
+            body = listOf("System.out.println(${1:message});")
+        )
+    )
+}
+```
+
+* * *
+
+<a id="snippetcontribution"></a>
+
+## SnippetContribution
+
+Data class representing a single snippet.
+
+```
+data class SnippetContribution(
+    val language: String,
+    val scope: String,
+    val prefix: String,
+    val description: String,
+    val body: List<String>,
+)
+```
+
+**language**: Target language id (e.g. `"kotlin"`, `"java"`, `"xml"`). Must match the editor's language identifier.
+
+**scope**: Scope within the language. Use the same value as `language` for file-level scope.
+
+**prefix**: The trigger text the user types to invoke auto-complete (e.g. `"logd"`).
+
+**description**: Short label shown in the auto-complete dropdown.
+
+**body**: Lines of the snippet body. Uses [TextMate snippet syntax](https://macromates.com/manual/en/snippets).
+
+<a id="snippet-syntax"></a>
+
+### Snippet Syntax
+
+The body uses dollar-sign syntax; the same standard as Android Studio live templates, so existing snippets can be reused without modification.
+
+| Syntax | Meaning |
+| --- | --- |
+| `$1`, `$2` … | Tab stops cursor jumps here in order when Tab is pressed |
+| `$0` | Final cursor position |
+| `${1:placeholder}` | Tab stop with default text |
+| `$TM_FILENAME` | Current file name |
+| `$TM_LINE_NUMBER` | Current line number |
+
+**Confirmed supported:** plain text, variables, tab stops, placeholders.  
+**Likely supported:** upper/lower case transformations.
+
+Multi-line snippets use one string per line:
+
+```
+body = listOf(
+    "fun ${1:name}(${2:params}): ${3:Unit} {",
+    "\t$0",
+    "}"
+)
+```
+
+<a id="idesnippetservice"></a>
+
+## IdeSnippetService
+
+Call this service to push updated snippets at runtime without requiring a plugin reload.
+
+```
+interface IdeSnippetService {
+    fun refreshSnippets(pluginId: String)
+}
+```
+
+<a id="refreshsnippetspluginid-string"></a>
+
+### refreshSnippets(pluginId: String)
+
+Re-invokes `getSnippetContributions()` for the given plugin and reloads the registry. Call this after dynamically changing which snippets your plugin provides (e.g. after the user edits a config file).
+
+```
+val snippetService = context.services.get(IdeSnippetService::class.java)
+snippetService?.refreshSnippets(context.pluginId)
+```
+
 <a id="building-your-code-on-the-go-plugin"></a>
 
 ### Building your Code On The Go Plugin
@@ -2222,4 +2716,4 @@ After building, find your plugin at:
   myplugin-debug.cgp     # Debug build
 ```
 
-*Last updated:* 13 Apr 2026
+*Last updated:* 21 Apr 2026
