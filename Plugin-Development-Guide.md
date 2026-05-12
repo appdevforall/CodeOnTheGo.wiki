@@ -2204,7 +2204,7 @@ Remove listeners in `deactivate()` or `dispose()`.
 
 # Plugin Icons (`plugin.icon_day` / `plugin.icon_night`)
 
-A plugin must ship two icon variants, one for light mode and one for dark mode. The IDE displays them in the plugin manager list. **Both icons are required**
+A plugin must ship two icon variants: one for light mode and one for dark mode. The IDE displays them in the plugin manager list. **Both icons are required.**
 
 <a id="declaring-the-icons"></a>
 
