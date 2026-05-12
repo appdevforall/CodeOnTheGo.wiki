@@ -1,13 +1,5 @@
 # Code on the Go Plugin Development Guide
-An interactive TOC for the guide is located on the right side of the page.
-
-<a id="overview"></a>
-
-## Overview
-
-Code on the Go supports plugins that extend IDE functionality.
-
-Error rendering macro 'toc' : null
+Code on the Go supports plugins that extend IDE functionality. An interactive TOC for the guide is located on the right side of the page.
 
 * * *
 
@@ -2208,6 +2200,55 @@ For programmatic dark mode queries, `IdeThemeService` is available through the s
 
 Remove listeners in `deactivate()` or `dispose()`.
 
+<a id="plugin-icons-pluginicon_day-pluginicon_night"></a>
+
+# Plugin Icons (`plugin.icon_day` / `plugin.icon_night`)
+
+A plugin must ship two icon variants, one for light mode and one for dark mode. The IDE displays them in the plugin manager list. **Both icons are required**
+
+<a id="declaring-the-icons"></a>
+
+## Declaring the icons
+
+Add two `<meta-data>` tags inside `<application>` in your plugin's `AndroidManifest.xml`.
+
+```
+<application
+    android:label="@string/plugin_label"
+    android:theme="@style/PluginTheme">
+
+    <meta-data
+        android:name="plugin.icon_day"
+        android:value="assets/icon_day.png" />
+
+    <meta-data
+        android:name="plugin.icon_night"
+        android:value="assets/icon_night.png" />
+</application>
+```
+
+Place the actual image files where the entry path points. The conventional location is `src/main/assets/`, which lands at `assets/<filename>` inside the built CGP:
+
+```
+src/main/
+├── AndroidManifest.xml
+└── assets/
+    ├── icon_day.png
+    └── icon_night.png
+```
+
+<a id="supported-image-formats"></a>
+
+## Supported image formats
+
+Icons are loaded with Glide, so any raster format works:
+
+- PNG (recommended, supports transparency)
+- WebP
+- JPG
+
+Vector drawables (`.xml`) do NOT work. They require Android resource compilation and are not valid as raw zip entries. If you want a scalable icon, export your vector to a PNG at a high enough resolution (for example 192x192) and ship the PNG.
+
 <a id="plugin-experimental-flag-api"></a>
 
 ## Plugin Experimental Flag API
@@ -2464,6 +2505,158 @@ Add `system.commands` to your permissions:
 <meta-data android:name="plugin.permissions" android:value="system.commands,filesystem.read" />
 ```
 
+<a id="idetemplateservice"></a>
+
+# IdeTemplateService
+
+Service for registering project and file templates that appear in the IDE's "New Project" and "New File" wizards. Available via `ServiceRegistry`. Use this when you want your plugin to contribute its own `.cgt` (Code on the Go Template) files at runtime instead of relying on the host's built-in template set.
+
+You can either bundle a pre-built `.cgt` in your plugin and register it, or assemble one in code with `CgtTemplateBuilder` and register the file the builder produces.
+
+Required permission: `filesystem.write` (for `registerTemplate` only)
+
+```
+interface IdeTemplateService {
+    fun createTemplateBuilder(name: String): CgtTemplateBuilder
+    fun registerTemplate(cgtFile: File): Boolean
+    fun unregisterTemplate(templateFileName: String): Boolean
+    fun isTemplateRegistered(templateFileName: String): Boolean
+    fun getRegisteredTemplates(): List<String>
+    fun reloadTemplates()
+}
+```
+
+`createTemplateBuilder(name)` returns a fluent `CgtTemplateBuilder` for assembling a template programmatically. Call `builder.build(outputDir)` to write the resulting `.cgt` zip and get back the `File`. No permission required just to use the builder.
+
+`registerTemplate(cgtFile)` copies the `.cgt` into the IDE's template directory and triggers a wizard refresh. Returns `false` (no exception) when the plugin lacks `FILESYSTEM_WRITE`, when the file does not exist, or when its extension is not `.cgt`.
+
+Templates are namespaced per-plugin internally as `plugin_<pluginId>_<filename>`, so two plugins can register templates with the same filename without collision.
+
+`unregisterTemplate(templateFileName)` deletes a template previously registered by this plugin. Pass the original filename used at registration (without the internal prefix). Returns `false` if no template by that name belongs to your plugin.
+
+`isTemplateRegistered(templateFileName)` checks whether your plugin currently has a template with that filename installed. Templates registered by other plugins are invisible to this query.
+
+`getRegisteredTemplates()` returns the filenames your plugin has installed, with the internal `plugin_<id>_` prefix stripped, in arbitrary order. Empty list if none.
+
+`reloadTemplates()` notifies the host to re-scan the templates directory and refresh any open wizard UI. Call this if you write template files outside the `register*` flow.
+
+<a id="cgttemplatebuilder"></a>
+
+## CgtTemplateBuilder
+
+```
+val cgtFile = templateService
+    .createTemplateBuilder("My Library Module")
+    .description("Empty Android library module with sample tests")
+    .version("1.0")
+    .thumbnailFromAssets("templates/lib_thumb.png", pluginContext)
+    .showLanguageOption()       // exposes LANGUAGE in the wizard
+    .showMinSdkOption()         // exposes MIN_SDK in the wizard
+    .showPackageNameOption()    // exposes PACKAGE_NAME in the wizard
+    .addTextParameter(label = "Library name", identifier = "LIB_NAME", default = "mylib")
+    .addCheckboxParameter(label = "Include sample tests", identifier = "INCLUDE_TESTS", default = true)
+    .addTemplateFile("build.gradle.kts", buildGradleTemplate)
+    .addTemplateFromAssets("README.md", "templates/readme.md.peb", pluginContext)
+    .addStaticFile(".gitignore", gitignoreContent)
+    .build(outputDir = pluginDataDir)
+
+templateService.registerTemplate(cgtFile)
+```
+
+Templated files (`addTemplateFile`, `addTemplateFromAssets`) are processed by the Pebble templating engine using `{{ VAR }}`, `{% if ... %}`, and `{# comment #}` syntax. Static files (`addStaticFile`, `addStaticFromAssets`) are written verbatim.
+
+System parameters always available inside templates: `APP_NAME`, `SAVE_LOCATION`, `AGP_VERSION`, `KOTLIN_VERSION`, `GRADLE_VERSION`, `COMPILE_SDK`, `TARGET_SDK`, `JAVA_SOURCE_COMPAT`, `JAVA_TARGET_COMPAT`, `JAVA_TARGET`. Optional parameters `LANGUAGE`, `MIN_SDK`, and `PACKAGE_NAME` appear only when their matching `show*Option()` was called. User-defined parameters are exposed under the `identifier` you declared.
+
+<a id="method-reference"></a>
+
+### Method reference
+
+<a id="metadata"></a>
+
+#### Metadata
+
+`description(desc: String)`  
+Human-readable description shown next to the template in the New Project / New File wizard. Defaults to empty.
+
+`tooltipTag(tag: String)`  
+Tag the wizard uses to look up an inline help tooltip for this template via the IDE's tooltip system. Pair with a `PluginTooltipEntry` declared in your `DocumentationExtension` so the tag resolves at runtime. Defaults to empty (no tooltip).
+
+`version(ver: String)`  
+Template version string written into `template.json`. Used for display and for diffing across template updates. Defaults to `"1.0"`.
+
+`defaultSaveLocation(path: String)`  
+Pre-fills the wizard's "Save location" field. Pass an absolute path or a path relative to the user's projects root. Optional; if omitted the wizard uses the IDE-wide default.
+
+<a id="thumbnail"></a>
+
+#### Thumbnail
+
+`thumbnail(bytes: ByteArray)`  
+Sets the template's thumbnail (PNG recommended) from raw bytes. Stored as `thumb.png` inside the `.cgt`. Optional; the wizard uses a placeholder if none is provided.
+
+`thumbnailFromAssets(assetPath: String, context: PluginContext)`  
+Convenience wrapper that reads `assetPath` from the plugin's `assets/` and calls `thumbnail(bytes)`.
+
+<a id="wizard-system-parameter-toggles"></a>
+
+#### Wizard system-parameter toggles
+
+`showLanguageOption()`  
+Adds the language picker (Kotlin / Java) to the wizard and exposes the chosen value to templates as `LANGUAGE`. Default off.
+
+`showMinSdkOption()`  
+Adds the minimum-SDK picker to the wizard and exposes the chosen value as `MIN_SDK`. Default off.
+
+`showPackageNameOption()`  
+Adds the package-name input to the wizard and exposes the value as `PACKAGE_NAME`. Default off; use this for project templates that need a Java/Kotlin package, omit for single-file templates.
+
+<a id="user-defined-parameters"></a>
+
+#### User-defined parameters
+
+`addTextParameter(label: String, identifier: String, default: String? = null)`  
+Declares a free-text wizard input. `label` is the visible field label, `identifier` is the variable name templates see (uppercase by convention), `default` is the prefilled value. Multiple text parameters render in declaration order.
+
+`addCheckboxParameter(label: String, identifier: String, default: Boolean = false)`  
+Declares a checkbox wizard input. The boolean value is exposed under `identifier`; use it inside templates with `{% if INCLUDE_TESTS %}…{% endif %}`.
+
+<a id="files"></a>
+
+#### Files
+
+`addTemplateFile(path: String, content: String)`  
+Adds a Pebble-templated file. `path` is the destination relative to the generated project root. `content` may reference any system, optional, or user parameter. Stored internally with a `.peb` suffix and processed by the template engine at generation time.
+
+`addTemplateFromAssets(path: String, assetPath: String, context: PluginContext)`  
+Same as `addTemplateFile` but reads the template content from the plugin's `assets/` folder. Useful for keeping large templates out of source code.
+
+`addStaticFile(path: String, content: String)`  
+Adds a non-templated text file written verbatim. Use for files that contain literal `{{` / `{%` / `{#` sequences you do not want the template engine to interpret (for example, generator output, vendored configs).
+
+`addStaticFile(path: String, bytes: ByteArray)`  
+Binary overload. Use for images, fonts, jars, or any non-text payload.
+
+`addStaticFile(path: String, inputStream: InputStream)`  
+Stream overload that fully reads and closes the stream into a binary entry.
+
+`addStaticFromAssets(path: String, assetPath: String, context: PluginContext)`  
+Reads `assetPath` from the plugin's assets and adds it as a binary static file. Use for binary assets you ship inside your plugin APK.
+
+<a id="output"></a>
+
+#### Output
+
+`build(outputDir: File)`  
+Creates `outputDir` if missing, writes the assembled `.cgt` zip to `<outputDir>/<sanitizedName>.cgt`, and returns the resulting `File`. The sanitized name is derived from the constructor `name` by stripping every character that is not a letter or digit; pass the result to `IdeTemplateService.registerTemplate(...)` to install it.
+
+<a id="constraints"></a>
+
+### Constraints
+
+File paths passed to `addTemplateFile`, `addTemplateFromAssets`, and the `addStaticFile*` overloads may not be absolute and may not contain `..` segments. Both throw `IllegalArgumentException` on violation.
+
+The template name passed to `createTemplateBuilder(name)` must contain at least one letter or digit. A name made entirely of punctuation throws `IllegalArgumentException` at `build()` time because the sanitized directory name would be empty.
+
 <a id="custom-scripts-scriptsjson"></a>
 
 ## Custom Scripts (scripts.json)
@@ -2716,4 +2909,4 @@ After building, find your plugin at:
   myplugin-debug.cgp     # Debug build
 ```
 
-*Last updated:* 21 Apr 2026
+*Last updated:* 12 May 2026
