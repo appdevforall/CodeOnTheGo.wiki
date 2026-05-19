@@ -1,7 +1,11 @@
 # Code on the Go Plugin Development Guide
+
+<a id="overview"></a>
+
+## Overview
+
 Code on the Go supports plugins that extend IDE functionality. An interactive TOC for the guide is located on the right side of the page.
 
-* * *
 
 <a id="iplugin"></a>
 
@@ -2871,6 +2875,30 @@ val snippetService = context.services.get(IdeSnippetService::class.java)
 snippetService?.refreshSnippets(context.pluginId)
 ```
 
+<a id="debugging-logging"></a>
+
+## Debugging & Logging
+
+Every plugin receives a `PluginLogger` through its `PluginContext`. This is the **recommended way** to emit debug output. Messages are routed to the IDE's logging system and surface in **Android logcat**.
+
+```
+class MyPlugin : IPlugin {
+        val log = context.logger 
+        
+        log.debug("Plugin loaded, initializing services")
+        log.info("Registered 3 templates")
+        log.warn("Optional config missing, using defaults")
+        
+        try {
+            riskyOperation()
+        } catch (e: Exception) {
+            log.error("Failed to initialize", e)
+        }   
+    }   
+}
+
+```
+
 <a id="building-your-code-on-the-go-plugin"></a>
 
 ### Building your Code On The Go Plugin
@@ -2909,4 +2937,4 @@ After building, find your plugin at:
   myplugin-debug.cgp     # Debug build
 ```
 
-*Last updated:* 12 May 2026
+*Last updated:* 18 May 2026
