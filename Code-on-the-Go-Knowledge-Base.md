@@ -1,4 +1,5 @@
 The following content is available:
+* [Prevent CoGo-built apps from stopping on Android 16 devices](https://github.com/appdevforall/CodeOnTheGo/wiki/SOLVED:-On-Android-16,-CoGo%E2%80%90built-apps-keep-stopping)
 * [Modify project templates to use Groovy](https://github.com/appdevforall/CodeOnTheGo/wiki/Modify-project-templates-to-use-Groovy)
 * [Plugin Development Guide](https://github.com/appdevforall/CodeOnTheGo/wiki/Plugin-Development-Guide)
 * [Keyboard shortcuts](https://github.com/appdevforall/CodeOnTheGo/wiki/Keyboard-shortcuts)
