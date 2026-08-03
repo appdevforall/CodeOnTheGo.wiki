@@ -1,4 +1,5 @@
 The following content is available:
+* [Plugin developers: Setting plugin.min_ide_version](https://github.com/appdevforall/CodeOnTheGo/wiki/Plugin-developers:-Setting-plugin.min_ide_version)
 * [Prevent CoGo-built apps from stopping on Android 16 devices](https://github.com/appdevforall/CodeOnTheGo/wiki/SOLVED:-On-Android-16,-CoGo%E2%80%90built-apps-keep-stopping)
 * [Modify project templates to use Groovy](https://github.com/appdevforall/CodeOnTheGo/wiki/Modify-project-templates-to-use-Groovy)
 * [Plugin Development Guide](https://github.com/appdevforall/CodeOnTheGo/wiki/Plugin-Development-Guide)
