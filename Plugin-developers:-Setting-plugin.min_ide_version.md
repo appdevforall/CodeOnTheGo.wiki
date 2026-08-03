@@ -1,0 +1,3 @@
+`plugin.min_ide_version` is the manifest field declaring the oldest Code On The Go release your plugin can run on. The field is a bare `YY.WW `string.
+
+To figure out which version to set, see ["How to use this"](https://github.com/appdevforall/CodeOnTheGo/blob/stage/docs/PLUGIN_API_CHANGELOG.md#how-to-use-this) in the Plugin API Changelog. Set the highest version among the capabilities your plugin actually uses. Currently, only `min `is enforced at install today; `max` is parsed but considered advisory.
