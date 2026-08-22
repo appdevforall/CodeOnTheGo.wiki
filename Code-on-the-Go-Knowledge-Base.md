@@ -1,4 +1,5 @@
 The following content is available:
+* [IMPORTRANT: Fix CoGo project breaking changes after the Gradle/AGP/Kotlin toolchain upgrade (August/September 2026)](https://github.com/appdevforall/CodeOnTheGo/wiki/IMPORTANT:-Fix-CoGo-project-breaking-changes-after-the-Gradle-AGP-Kotlin-toolchain-upgrade)
 * [Plugin developers: Setting plugin.min_ide_version](https://github.com/appdevforall/CodeOnTheGo/wiki/Plugin-developers:-Setting-plugin.min_ide_version)
 * [Prevent CoGo-built apps from stopping on Android 16 devices](https://github.com/appdevforall/CodeOnTheGo/wiki/SOLVED:-On-Android-16,-CoGo%E2%80%90built-apps-keep-stopping)
 * [Modify project templates to use Groovy](https://github.com/appdevforall/CodeOnTheGo/wiki/Modify-project-templates-to-use-Groovy)
