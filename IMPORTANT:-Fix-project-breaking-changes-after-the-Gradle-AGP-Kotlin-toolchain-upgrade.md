@@ -69,7 +69,6 @@ plugins {
 ```
 
 ### 3. In `app/build.gradle.kts`, the Java target block
-
 If your project is Java only, you will not have this block. Skip this step.
 
 Find this:
@@ -100,7 +99,9 @@ force("org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.22")
 force("org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.22")
 ```
 
-### 5. Save, sync, and build.
+### 5. Save, sync, and build the project
+ 
+Shortcut: When you tap **Save**, a dialog box will ask if you also want to sync. 
 
 ## Case B: libs.versions.toml exists
 
