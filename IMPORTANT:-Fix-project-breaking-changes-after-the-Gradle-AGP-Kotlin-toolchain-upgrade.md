@@ -1,6 +1,6 @@
 # Updating CoGo Projects: Gradle 9.6.1, AGP 9.3.1, Kotlin 2.3.21
 
-This information applies to the release that moves CoGo to Gradle 9.6.1, AGP 9.3.1, and Kotlin 2.3.21.
+This information applies to the release that moves Code on the Go (CoGo™) to Gradle 9.6.1, AGP 9.3.1, and Kotlin 2.3.21.
 
 New projects created after the update will work correctly with no action from you. Projects you made with an older CoGo version will not build until you change a few lines in them. This page shows exactly what to change.
 
