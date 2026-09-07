@@ -79,7 +79,7 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
 }
 ```
 
-Replace it with this:
+Replace it with the code below.
 
 ```kotlin
 kotlin {
@@ -152,7 +152,7 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
 }
 ```
 
-Replace it with this:
+Replace it with the code below.
 
 ```kotlin
 kotlin {
