@@ -1,4 +1,5 @@
 The following content is available:
+* [Keyboard bindings](https://github.com/appdevforall/CodeOnTheGo/wiki/Keyboard-bindings)
 * [Extract a built APK, AAB, or plugin](https://github.com/appdevforall/CodeOnTheGo/wiki/How-to-extract-your-APK,-AAB,-or-plugin)
 * [IMPORTANT: Fix project breaking changes after the toolchain upgrade](https://github.com/appdevforall/CodeOnTheGo/wiki/IMPORTANT:-Fix-project-breaking-changes-after-the-Gradle-AGP-Kotlin-toolchain-upgrade)
 * [Plugin developers: Setting plugin.min_ide_version](https://github.com/appdevforall/CodeOnTheGo/wiki/Plugin-developers:-Setting-plugin.min_ide_version)
